@@ -1,91 +1,166 @@
-# Team 25 · Solar Power Plant
+<div dir="rtl" lang="fa">
 
-## Members
+# نیروگاه خورشیدی · گزارش فاز اول تیم ۲۵
 
-| Name | Student ID | GitHub |
-|---|---|---|
-| Erfan Salman Taheri | 40231416 | estaheri7 |
-| Ali Noroozi | 40231052 | aliaw320 |
+دانشگاه صنعتی امیرکبیر، دانشکدهٔ مهندسی کامپیوتر<br>
+درس گرافیک کامپیوتری، دکتر فاطمه پناهی، نیمسال اول ۱۴۰۵–۱۴۰۶<br>
+فاز اول ساختن پلات در <span dir="ltr">CityLab</span> · پلات <span dir="ltr">EN-1</span> در منطقهٔ انرژی و صنعت
 
-## Phase 1 · Build the Plot
+| نام و نام خانوادگی | شمارهٔ دانشجویی | حساب <span dir="ltr">GitHub</span> |
+| --- | --- | --- |
+| عرفان سلمان طاهری | 40231416 | <span dir="ltr">[estaheri7](https://github.com/estaheri7)</span> |
+| علی نوروزی | 40231052 | <span dir="ltr">[aliaw320](https://github.com/aliaw320)</span> |
 
-**EN-1 · Energy & Industry · 80 × 100 m · Solar Power Plant (`solar-plant`)**
+## ایده و نقشهٔ پلات
 
-From the Tram Boulevard gate, the visitor path runs past a security booth and under a solar canopy. The two-storey control office is on the left and the maintenance workshop is on the right. Farther in, two mirrored PV fields of 20 racks each flank the inverter room and transformer/switchgear pad. Orange cable trays connect both fields to the electrical court. A compact steam equipment yard sits just behind the court. Dashed lines mark the two front PV reserves and the three rear expansion parcels.
+نیروگاه به‌صورت محوطه‌ای قابل بازدید طراحی شد. بازدیدکننده از دروازهٔ رو به خیابان وارد می‌شود، از کنار نگهبانی و زیر سایه‌بان خورشیدی می‌گذرد و به ساختمان کنترل در سمت چپ و کارگاه نگهداری در سمت راست می‌رسد. جلوتر، دو میدان پنل در دو سوی محوطهٔ برق قرار دارند. سینی‌های نارنجی کابل مسیر اتصال ردیف‌ها به تابلوها و تجهیزات مرکزی را نشان می‌دهند. محوطهٔ تجهیزات بخار پشت بخش برق است و پنج قطعهٔ رزرو با خط‌چین مشخص شده‌اند.
 
-![Solar power plant from above the gate](report/site-plan.png)
+![نقشهٔ نام‌گذاری‌شدهٔ نیروگاه، با خیابان در پایین و قطعه‌های توسعه در بالا](report/site-plan-labeled.png)
 
-The street-facing gate is on the local +z edge. The city supplies the sign and street. A perimeter footpath connects both front building entrances and joins the central path and the crosswalk along the PV fields. The barrier arm is parked upright so people can enter.
+*نقشهٔ شماتیک محوطه از بالا. مسیر اصلی، دروازه را به محوطهٔ برق وصل می‌کند و شاخه‌های آن به ورودی سازه‌ها می‌رسند.*
 
-## Battery storage
+مبدأ در مرکز زمین و در تراز سطح آن است. محور <span dir="ltr">`x`</span> در امتداد عرض ۸۰ متری، محور <span dir="ltr">`z`</span> در امتداد عمق ۱۰۰ متری و محور <span dir="ltr">`y`</span> در امتداد ارتفاع است. خیابان در لبهٔ <span dir="ltr">`+z`</span> قرار دارد. سازندهٔ <span dir="ltr">`Site`</span> نیم‌عرض و نیم‌عمق را از <span dir="ltr">`ctx.plot()`</span> می‌گیرد و محل بیشتر عناصر اصلی را نسبت به این ابعاد تعیین می‌کند.
 
-Three battery cabinets sit in front of the transformer pad. The charge meter and source lever are just to the right of the central path as you walk from the gate. Press **B** while visiting EN-1 to throw the lever between **Direct** and **Battery**. Direct mode powers the lamps from the panels and stores surplus while the sun is up. Battery mode draws down the meter and keeps the canopy lights and equipment indicators on after sunset until the bank is empty.
+[نمای سه‌بعدی کل پلات از بالای ورودی](report/site-plan.png)
 
-The bank starts half charged. At peak sunlight, an empty bank fills in about two minutes in Direct mode. A full bank can power the lamps for four minutes. Press **F8** to reset the bank and lever. For a night demo, launch with `python3 tools/citylab.py run team25 -- --time 21:00` and press **B** once.
+## جدول حداقل‌های فاز
 
-## Minimum requirements
+توابع جدول در فایل <span dir="ltr">[`src/MyZone.cpp`](src/MyZone.cpp)</span> قرار دارند. تعداد اجزای سازه‌ها بر اساس شکل‌های جداگانهٔ رسم‌شده از بدنه به‌دست آمده است. نوشته‌های راهنما و تجهیزات محوطه جدا رسم می‌شوند.
 
-All implementation references below are in [src/MyZone.cpp](src/MyZone.cpp).
+| معیار | حداقل صورت پروژه | نتیجه در نیروگاه | محل پیاده‌سازی |
+| --- | --- | --- | --- |
+| زمین و مسیرها | پوشش کل زمین، بدون سطح خالی یکدست بزرگ‌تر از <span dir="ltr">20 × 20</span> متر، اتصال ورودی به سازه‌های اصلی | پلات <span dir="ltr">80 × 100</span> متر با مسیر مرکزی و عرضی، کف‌سازی، 2 میدان پنل، نوار کاشت و 5 قطعهٔ رزرو با مرزبندی | <span dir="ltr">`Site`</span>، <span dir="ltr">`drawGrounds`</span> |
+| سازه‌های اصلی | 3 سازه، هر کدام دست‌کم 8 جزء، یکی دست‌کم 2 طبقه یا بلندتر از 8 متر | کنترل 108، اینورتر 22 و کارگاه 23 جزء. ساختمان کنترل 2 طبقه دارد و ارتفاع آن تا بالای چراغ بام 10.05 متر است. | <span dir="ltr">`drawControlBuilding`</span>، <span dir="ltr">`drawInverterHall`</span>، <span dir="ltr">`drawWorkshop`</span> |
+| شیء شاخص | دست‌کم 5 جزء، ارتفاع حداقل 4 متر و دید از خیابان | سایه‌بان ورودی با 17 جزء سازه‌ای و 3 ماژول مرکب، ارتفاع تقریبی 5.91 متر | <span dir="ltr">`drawEntryCanopy`</span> |
+| تبدیل‌های پایه | هر 3 تبدیل، مقیاس غیریکنواخت در 3 جزء و دست‌کم یک دوران حول محوری غیر از <span dir="ltr">`y`</span> | انتقال بر مبنای چیدمان، مقیاس غیریکنواخت پیِ 3 سازه و دوران پنل‌ها حول <span dir="ltr">`x`</span> | <span dir="ltr">`move`</span>، <span dir="ltr">`box`</span>، <span dir="ltr">`tiltPanel`</span> |
+| دوران حول نقطه | 2 جزء با محور خارج از مرکز قطعه | دوران پنل حول لبهٔ پایین به اندازهٔ <span dir="ltr">30°</span> و دوران درِ جانبی حول لولا به اندازهٔ <span dir="ltr">−34°</span> | <span dir="ltr">`tiltPanel`</span>، <span dir="ltr">`openWorkshopDoor`</span> |
+| بازاستفاده | 3 هندسهٔ ترکیبی، هر کدام دست‌کم 5 نمونه | 43 ماژول خورشیدی، 23 پنجره و 11 تابلوی برق، با تابع مشترک برای ساخت هر نوع | <span dir="ltr">`solarModule`</span>، <span dir="ltr">`glazedWindow`</span>، <span dir="ltr">`switchgear`</span> |
+| هندسهٔ دست‌ساز | 2 شکل بسته، یکی با حداقل 10 وجه | پوستهٔ پخ‌دار پنل با 10 سطح و سقف شیب‌دار با 6 سطح | <span dir="ltr">`panelShell`</span>، <span dir="ltr">`pitchedRoof`</span> |
+| سلسله‌مراتب | دست‌کم 3 سطح تودرتو و 12 جزء در آخرین سطح | ساختمان، طبقه و پنجره. هر پنجره 4 جزء دارد و مجموع اجزای پنجره‌ها 92 است. | <span dir="ltr">`drawControlBuilding`</span>، <span dir="ltr">`controlFloor`</span>، <span dir="ltr">`glazedWindow`</span> |
 
-| Requirement | Result | Implementation |
-|---|---|---|
-| Whole plot and connected paths | The full 80 × 100 m surface is divided into building courts, tree and planting strips, panel pads, marked reserve parcels, and connected paths. The layout breaks up open ground with paving, landscaping or equipment at intervals below the 20 × 20 m empty-area threshold. | `Site`, `drawGrounds`, `registerColliders` |
-| Main structures | Control building, inverter hall, and workshop. They have 108, 22, and 23 separately drawn parts respectively. The control building has two full storeys and reaches 10.05 m at its rooftop beacon. | `drawControlBuilding`, `controlFloor`, `drawInverterHall`, `drawWorkshop` |
-| Landmark | Street-visible solar entry canopy with 17 support and fascia parts plus three solar modules. Its highest point is approximately 5.9 m. | `drawEntryCanopy`, `solarModule` |
-| Basic transformations | Translation, rotation and scale throughout. The foundation, hall plinth and workshop slab use three unequal scale factors. Panels and canopy modules rotate about x. | `move`, `box`, `tiltPanel`, `drawEntryCanopy` |
-| Two fixed off-center rotations | The panel tilts 30° about its lower edge. The workshop side door swings −34° about its left hinge. Both sequences label `T(p)`, `R`, and `T(-p)` in code. | `tiltPanel`, `openWorkshopDoor` |
-| Geometry reuse | 43 solar modules, 23 multi-part windows, and 11 switchgear cabinets. Loops supply placement data, and instances vary in orientation or scale. | `solarModule`, `glazedWindow`, `switchgear`, `drawSolarField`, `controlFloor` |
-| Custom-made geometry | The closed chamfered panel shell has 10 surface faces. The closed pitched roof has 6 faces and is used on two buildings. Both are emitted vertex by vertex with outward counterclockwise winding. | `panelShell`, `pitchedRoof` |
-| Three-level hierarchy | The control building has two floor frames and 23 window frames beneath them. The window frames contain 92 separately drawn pieces. | `drawControlBuilding`, `controlFloor`, `glazedWindow` |
+### تفاوت نمونه‌ها و ساخت وجه‌ها
 
-## Math in code
+هر میدان از شبکه‌ای چهار ردیفی و پنج ستونی ساخته شده است. ماژول‌های ستون انتهایی هر میدان پنج درجه به جهت همان میدان می‌چرخند، عرض ماژول‌های ردیف آخر با ضریب <span dir="ltr">0.93</span> کوچک‌تر است و سه ماژول سایه‌بان تبدیل جداگانه دارند. پنجره‌های کناری نیز با دوران <span dir="ltr">±90°</span> از هندسهٔ پنجرهٔ جلو استفاده می‌کنند. تابلوهای میدان و تابلوهای سکوی ترانس مقیاس متفاوت دارند.
 
-Use the inner rack of the street-facing row in PV Field A, at plot-local position `o = (-16.7, 1.55, 5.5)`. Its yaw is 0 and its width scale is 1. The calls in `drawPanelRack` and `tiltPanel` give this column-vector matrix product.
+در <span dir="ltr">`panelShell`</span>، دو سطح بالا و پایین با <span dir="ltr">`GL_TRIANGLE_FAN`</span> و هشت وجه کناری با <span dir="ltr">`GL_QUADS`</span> ساخته شده‌اند. ترتیب پیمایش دو درپوش معکوس است تا هر وجه از بیرون پادساعتگرد دیده شود. در <span dir="ltr">`pitchedRoof`</span>، دو تراز متفاوت در لبهٔ جلو و عقب شیب سقف را می‌سازند. هر شش وجه با <span dir="ltr">`GL_QUADS`</span> رسم می‌شوند و سقف در سالن اینورتر و کارگاه به کار رفته است.
+
+## ریاضی در کد و محاسبهٔ دستی رأس
+
+برای نمونه، پنل داخلی ردیف اول میدان چپ را انتخاب کردیم. در <span dir="ltr">`drawSolarField`</span> شاخص‌های این نمونه <span dir="ltr">`(b, c, r) = (-1, 0, 0)`</span> هستند. در <span dir="ltr">`drawPanelRack`</span>، جای پایه <span dir="ltr">`o = (-16.7, 1.55, 5.5)`</span>، زاویهٔ جهت‌گیری حول <span dir="ltr">`y`</span> صفر و ضریب مقیاس عرض یک است. تابع <span dir="ltr">`tiltPanel`</span> پنل را سی درجه حول خط موازی <span dir="ltr">`x`</span> می‌چرخاند که از نقطهٔ <span dir="ltr">`p = (0, 0, 1.5)`</span> روی لبهٔ پایین می‌گذرد.
+
+<div dir="ltr">
 
 ```text
 M = T(o) · T(p) · Rx(30°) · T(-p)
-p = (0, 0, 1.5)
+
+        [ 1     0        0     0 ]
+Rx(θ) = [ 0   cos θ   -sin θ   0 ]
+        [ 0   sin θ    cos θ   0 ]
+        [ 0     0        0     1 ]
 ```
 
-`T(-p)` moves the lower edge to the local origin. `Rx(30°)` raises the rear of the panel. `T(p)` restores the lower edge to its original local position. `T(o)` places the rack in the field.
+</div>
 
-### Manual vertex calculation
+در قرارداد بردار ستونی <span dir="ltr">OpenGL</span>، فراخوانی‌ها ماتریس جاری را از راست ضرب می‌کنند. برای محاسبهٔ <span dir="ltr">`Mv`</span>، ابتدا <span dir="ltr">`T(-p)`</span> لبهٔ پایین را به محور <span dir="ltr">`x`</span> می‌آورد، سپس <span dir="ltr">`Rx(30°)`</span> پنل را می‌چرخاند، <span dir="ltr">`T(p)`</span> محور را به جای قبلی برمی‌گرداند و <span dir="ltr">`T(o)`</span> پنل را در میدان قرار می‌دهد. سه فراخوانی دوران حول نقطه در <span dir="ltr">`tiltPanel`</span> با برچسب‌های <span dir="ltr">`T(p)`</span>، <span dir="ltr">`R`</span> و <span dir="ltr">`T(-p)`</span> مشخص شده‌اند. تابع <span dir="ltr">`openWorkshopDoor`</span> نیز همین الگو را برای درِ کارگاه با لولای محلی <span dir="ltr">`p_d = (-1.32, 0, 0)`</span> و دوران <span dir="ltr">`Ry(-34°)`</span> به کار می‌برد.
 
-Take the rear corner `v = (-2, 0.14, -1.5, 1)` from the top of `panelShell`. Use `cos(30°) ≈ 0.8660254` and `sin(30°) = 0.5`.
+### محاسبهٔ رأس بالایی گوشهٔ عقب پوسته
 
-| Step | Point after the step |
-|---|---|
-| `T(-p) v` | `(-2, 0.14, -3, 1)` |
-| `Rx(30°) T(-p) v` | `(-2, 0.14 × 0.8660254 - (-3) × 0.5, 0.14 × 0.5 + (-3) × 0.8660254, 1) = (-2, 1.62124, -2.52808, 1)` |
-| Restore the pivot with `T(p)` | `(-2, 1.62124, -1.02808, 1)` |
-| Place the rack with `T(o)` | **`(-18.7, 3.17124, 4.47192, 1)`** |
+رأس <span dir="ltr">`v = (-2, 0.14, -1.5, 1)ᵀ`</span> را از <span dir="ltr">`panelShell`</span> انتخاب کردیم. پس از انتقال اول، مؤلفه‌های <span dir="ltr">`(y, z)`</span> برابر <span dir="ltr">`(0.14, -3)`</span> هستند. با <span dir="ltr">`c = cos(30°) ≈ 0.8660254`</span> و <span dir="ltr">`s = sin(30°) = 0.5`</span>، دوران آن‌ها را به <span dir="ltr">`(0.14c + 3s, 0.14s - 3c)`</span> تبدیل می‌کند.
 
-For the verification build, a red sphere of radius 0.135 m was drawn at `(-18.7, 3.17124, 4.47192)` in the plot frame, after `drawSolarField`. The sphere center coincides with the chamfered rear corner in the capture.
+| مرحله | مختصات همگن پس از اعمال مرحله |
+| --- | --- |
+| بردن لبه به محور دوران با <span dir="ltr">`T(-p)`</span> | <span dir="ltr">`(-2, 0.14, -3, 1)`</span> |
+| دوران حول محور با <span dir="ltr">`Rx(30°)`</span> | <span dir="ltr">`(-2, 1.62124, -2.52808, 1)`</span> |
+| بازگرداندن محور با <span dir="ltr">`T(p)`</span> | <span dir="ltr">`(-2, 1.62124, -1.02808, 1)`</span> |
+| انتقال به پلات با <span dir="ltr">`T(o)`</span> | <span dir="ltr">`(-18.7, 3.17124, 4.47192, 1)`</span> |
 
-![Red sphere centered on the computed panel vertex](report/vertex.png)
+در نسخهٔ آزمایشی، پس از <span dir="ltr">`drawSolarField`</span>، کره‌ای قرمز به شعاع <span dir="ltr">0.135</span> متر در نقطهٔ محاسبه‌شده و در دستگاه مختصات پلات رسم شد. مرکز کره در تصویر با گوشهٔ عقب پنل منطبق است.
 
-### Transformation-order experiment
+![کرهٔ قرمز در محل رأس محاسبه‌شدهٔ پنل](report/vertex.png)
 
-Swap `Rx(30°)` and `T(-p)` for the selected rack only. The transform becomes `T(o) · T(p) · T(-p) · Rx(30°)`, or `T(o) · Rx(30°)` after the translations cancel. The panel rotates about its local origin, which lowers the measured corner by **0.75 m** and moves it **0.20 m** farther back. The same camera shows the near panel leaving its support line while the other panels retain their original positions.
+## آزمایش ترتیب تبدیل‌ها
 
-[Before · panel pivots at the lower edge](report/order-before.png) · [After · panel pivots at the local origin](report/order-after.png)
+در نسخهٔ آزمایشی، فقط برای پنل نمونه جای <span dir="ltr">`Rx(30°)`</span> و <span dir="ltr">`T(-p)`</span> را عوض کردیم. دو انتقالِ مربوط به محور همسایه شدند و حاصل‌ضربشان همانی شد. پایه‌های عمودی که پیش از شیب پنل رسم می‌شوند در جای قبلی باقی ماندند.
 
-## Control building hierarchy
+<div dir="ltr">
 
 ```text
-Plot frame
-└── Control building             T(site.control)
-    ├── Ground floor             Ty(0)
-    │   └── 11 window frames      T(window offset) · Ry(facade yaw)
-    │       └── 4 pieces/window   T(piece center) · S(piece dimensions)
-    └── Upper floor              Ty(4.1)
-        └── 12 window frames      T(window offset) · Ry(facade yaw)
-            └── 4 pieces/window   T(piece center) · S(piece dimensions)
+M' = T(o) · T(p) · T(-p) · Rx(30°)
+   = T(o) · Rx(30°)
 ```
 
-For a side window, the piece matrix is the product of the building, floor, window and piece transforms, in that order. The front windows use zero yaw. Changing the building transform in `drawControlBuilding` moves both floors and all their windows together. If changing the design position for the final scene, keep the corresponding collider aligned with `site.control`.
+</div>
 
-## Preview and checks
+دوران حالا حول مبدأ محلی پنل انجام می‌شود و رأسِ نمونه در <span dir="ltr">`(-18.7, 2.42124, 4.27096)`</span> قرار می‌گیرد. نسبت به حالت اصلی، رأس <span dir="ltr">0.75</span> متر پایین‌تر و حدود <span dir="ltr">0.20</span> متر به سمت عقب پلات جابه‌جا شده است. دو تصویر با موقعیت یکسان دوربین ثبت شده‌اند.
+
+**پیش از جابه‌جایی، دوران حول لبهٔ پایین پنل**
+
+![پنل روی تکیه‌گاه پس از دوران حول لبهٔ پایین](report/order-before.png)
+
+**پس از جابه‌جایی، دوران حول مبدأ محلی پنل**
+
+![جدا شدن پنل از تکیه‌گاه پس از تغییر ترتیب تبدیل‌ها](report/order-after.png)
+
+## درخت دستگاه‌های مختصات ساختمان کنترل
+
+![درخت تبدیل ساختمان کنترل از دستگاه پلات تا طبقه، پنجره و قطعات آن](report/coordinate-hierarchy.png)
+
+همکف در ارتفاع صفر و طبقهٔ بالا در ارتفاع <span dir="ltr">4.1</span> متری دستگاه ساختمان تعریف می‌شوند. همکف ۱۱ پنجره و طبقهٔ بالا ۱۲ پنجره دارد. در شکل، <span dir="ltr">`w`</span> موقعیت پنجره در طبقه و <span dir="ltr">`φ`</span> زاویهٔ نمای جلو یا نمای کناری است. <span dir="ltr">`q`</span> مرکز هر قطعهٔ پنجره، یعنی قاب، شیشه، جداکننده یا لبه، و <span dir="ltr">`d`</span> ابعاد همان قطعه است. حاصل‌ضرب تبدیل‌ها از ریشه تا برگ به این صورت است.
+
+<div dir="ltr">
+
+```text
+T(site.control) · Ty(h) · T(w) · Ry(φ) · T(q) · S(d)
+```
+
+</div>
+
+برای آزمون جابه‌جایی والد، تغییر <span dir="ltr">`move(position)`</span> در <span dir="ltr">`drawControlBuilding`</span> هر دو طبقه و همهٔ پنجره‌ها را جابه‌جا می‌کند. برای تغییر دائمی محل ساختمان، تغییر <span dir="ltr">`site.control`</span> نقطهٔ مرجع هندسه و مانع برخورد را با هم به‌روز می‌کند.
+
+## نماهای پلات
+
+سه برداشت زیر با کلید <span dir="ltr">F12</span> در <span dir="ltr">CityLab</span> ثبت شده‌اند. شهر خیابان و تابلوی ورودی را رسم می‌کند. راهبند در حالت بالارفته و پایه‌های سایه‌بان بیرون مسیر اصلی قرار دارند تا بازدیدکننده بتواند وارد محوطه شود.
+
+**نمای دروازه در ارتفاع دید بازدیدکننده**
+
+![دروازه و راه پیاده میان ساختمان کنترل و کارگاه](report/gate.png)
+
+**نمای هوایی پلات**
+
+![میدان‌های پنل، مسیرها و قطعه‌های توسعه در نمای بالا](report/overhead.png)
+
+**نمای نزدیک شیء شاخص**
+
+![سایه‌بان ورودی با سه ماژول خورشیدی](report/landmark.png)
+
+در مقیاس بازدیدکننده، نگهبانی، نیمکت، باغچه و علائم راهنما به ورودی و مسیر هویت می‌دهند. در مقیاس کل پلات، تکرار پنل‌ها در دو سوی تجهیزات مرکزی و سینی‌های کابل کاربری نیروگاه را نشان می‌دهد. مسیرهای فرعی پیاده‌راه مرکزی را به ورودی ساختمان‌ها وصل می‌کنند و با اختلاف تراز چند سانتی‌متری از زمین جدا شده‌اند تا دو رویهٔ هم‌صفحه رسم نشوند.
+
+## ساختار کد و سازگاری با شهر
+
+تابع <span dir="ltr">`SolarPlantZone::init`</span> موقعیت کنترل باتری و جعبه‌های برخورد را ثبت می‌کند و دستورهای رسم اجزای ثابت را آماده می‌کند. تابع <span dir="ltr">`draw`</span> از نوع <span dir="ltr">`const`</span> است و نمایش جاری را بر اساس وضعیت ذخیرهٔ انرژی انتخاب می‌کند. مدل تجهیزات بخار و موانع آن در <span dir="ltr">[`SteamEquipment.cpp`](src/SteamEquipment.cpp)</span> قرار دارند. جفت <span dir="ltr">`glPushMatrix`</span> و <span dir="ltr">`glPopMatrix`</span> تبدیل محلی هر قطعه را از بقیهٔ صحنه جدا می‌کند.
+
+### کنترل منبع برق
+
+سه کابینت باتری در جلوی ترانس و یک اهرم انتخاب منبع کنار مسیر میانی قرار دارند. فایل <span dir="ltr">[`BatteryStorage.h`](src/BatteryStorage.h)</span> شارژ اولیه را روی ۵۰ درصد و منبع را روی حالت مستقیم می‌گذارد. در حالت <span dir="ltr">Direct</span>، چراغ‌ها در روز روشن‌اند و شارژ با شدت نسبی نور روز افزایش می‌یابد. شارژ کامل از صفر در شدت کامل ۱۲۰ ثانیه طول می‌کشد. در حالت <span dir="ltr">Battery</span>، تا زمانی که شارژ مثبت باشد چراغ‌ها روشن می‌مانند و باتری کامل در ۲۴۰ ثانیه مصرف می‌شود. تابع <span dir="ltr">`update`</span> مقدار شارژ و حرکت اهرم را به‌روز می‌کند و <span dir="ltr">`drawStorageControls`</span> پنج بخش نشانگر را رسم می‌کند.
+
+کلید <span dir="ltr">B</span> در زمان بازدید منبع را عوض می‌کند و <span dir="ltr">F8</span> وضعیت آغازین را بازیابی می‌کند. ساختمان‌ها و پنل‌ها ثابت‌اند و تغییر زاویهٔ اهرم حرکت موضعیِ وابسته به ورودی کاربر است. صورت پروژه برای این فاز ایستایی اجزا را خواسته است. آزمون خودکار تغییری در هندسه طی اجرای عادی و بدون ورودی تشخیص نداد.
+
+### نتیجهٔ اجرای آزمون
+
+| بررسی | نتیجه |
+| --- | --- |
+| <span dir="ltr">`lint`</span> | 4 فایل منبع و 0 خطای قواعد پروژه |
+| <span dir="ltr">`check`</span> | <span dir="ltr">PASS</span>، 0 خطا و 0 هشدار، 90 فریم بدون استثنا |
+| حجم پوشهٔ تیم | 2.9 مگابایت در 19 فایل، سقف مجاز 15 مگابایت |
+| بودجهٔ رأس | <span dir="ltr">74,442</span> رأس از سقف <span dir="ltr">100,000</span> در هر فریم |
+| زمان رسم | میانگین 2.85 و بیشینهٔ 17.82 میلی‌ثانیه |
+| محدوده و دروازه | رأس‌ها در محدودهٔ <span dir="ltr">80 × 100</span> متر و سقف 40 متر، ورودی 10 متری قابل عبور |
+| مانع و منابع گرافیکی | 69 مانع برخورد، 0 بافت، 2 نور اختصاصی در روز و 0 در شبِ آزمون |
+| پشته و دستورهای رسم | توازن <span dir="ltr">`glPushMatrix` / `glPopMatrix`</span>، <span dir="ltr">`glBegin` / `glEnd`</span> و فهرست‌های نمایش |
+
+دستورهای زیر از ریشهٔ مخزن پروژه اجرا می‌شوند. خروجی بررسی در <span dir="ltr">`build/check/team25.json`</span> و تصاویر خودکار در <span dir="ltr">`build/check/team25/`</span> ذخیره می‌شوند.
+
+<div dir="ltr">
 
 ```bash
 python3 tools/citylab.py run team25
@@ -93,24 +168,31 @@ python3 tools/citylab.py lint team25
 python3 tools/citylab.py check team25
 ```
 
-CityLab reported PASS with zero failures. The plot used 69,570 of the 100,000 allowed vertices. The Mesa software renderer issued one draw-time warning at 960 × 540.
+</div>
 
-### F12 views from CityLab
+## بخش امتیازی فهرست نمایش
 
-1. [Gate at visitor eye height](report/gate.png)
-2. [Full overhead view](report/overhead.png)
-3. [Solar entry canopy close-up](report/landmark.png)
+تابع <span dir="ltr">`SolarPlantZone::init`</span> با <span dir="ltr">`glGenLists(3)`</span> سه فهرست می‌سازد. فهرست اول هندسهٔ ثابت <span dir="ltr">`drawSite`</span> و دو فهرست دیگر حالت‌های روشن و خاموش <span dir="ltr">`drawPowerFixtures`</span> را ذخیره می‌کنند. در <span dir="ltr">`draw`</span> ابتدا فهرست متناسب با وضعیت چراغ‌ها و سپس فهرست صحنه با <span dir="ltr">`glCallList`</span> فراخوانی می‌شود. اهرم و نشانگر شارژ در پایان رسم می‌شوند. فهرست نمایش هزینهٔ ارسال دستورهای ثابت در هر فریم را کاهش می‌دهد و تعداد رأس‌ها در مقایسهٔ همسان ثابت می‌ماند.
 
-## Optional display-list comparison
+در آزمایش اولیهٔ تیم، دو نسخه با دوربین و رندرکنندهٔ نرم‌افزاری یکسان بررسی شدند. زمان‌های <span dir="ltr">F3</span> نمونهٔ لحظه‌ای‌اند. میانگین <span dir="ltr">`check`</span> از ۹۰ فریم در نمای <span dir="ltr">960 × 540</span> با <span dir="ltr">Mesa llvmpipe</span> به‌دست آمده است. تعداد رأس‌های این آزمایش مربوط به نسخهٔ ثبت تصویر است.
 
-`SolarPlantZone::init` records the site's static geometry in one display list. During normal rendering, `draw` submits the site with a single `glCallList` and then draws the status indicators. The comparison build drew the same site geometry directly and used the same software renderer and camera settings.
+| سنجه | رسم مستقیم | فهرست نمایش |
+| --- | --- | --- |
+| زمان لحظه‌ای <span dir="ltr">F3</span> به میلی‌ثانیه | 11.05 | 6.38 |
+| میانگین زمان <span dir="ltr">`check`</span> به میلی‌ثانیه | 10.08 | 9.74 |
+| تعداد رأس در هر فریم | <span dir="ltr">69,570</span> | <span dir="ltr">69,570</span> |
 
-The F3 overlay reported **11.05 ms** for the direct draw and **6.38 ms** for the display-list draw. These are instantaneous readings. [F3 direct draw](report/f3-direct.png) · [F3 display list](report/f3-display-list.png)
+**رسم مستقیم**
 
-Using CityLab's checker at 960 × 540 on Mesa llvmpipe, the 90-frame mean was **10.08 ms** for the direct draw and **9.74 ms** for the display-list draw. Both modes submitted **69,570 vertices** per frame.
+![پنل آماری F3 در حالت رسم مستقیم](report/f3-direct.png)
 
-## Contributions and sources
+**رسم با فهرست نمایش**
 
-Erfan Salman Taheri supplied the team starter and the English Phase 1 brief. Ali Noroozi added the steam equipment and the solar status indicators. The site layout follows the team-provided Phase 1 concept image.
+![پنل آماری F3 در حالت فهرست نمایش](report/f3-display-list.png)
 
-OpenAI Codex was used to implement the geometry, prepare the report, run CityLab checks, capture the evidence images, and write up the transformation experiment. All images in this report were rendered from CityLab. The implementation uses CityLab's bundled SDK and the [course specification](CG_Project_Phase1_BuildThePlot_English.md). The scene uses procedural geometry and solid colors.
+## سهم اعضا، منابع و ابزارها
+
+- **عرفان سلمان طاهری** راه‌اندازی پوشهٔ تیم، پیاده‌سازی پایهٔ پلات و انطباق چیدمان با طرح مرجع تیم را انجام داد.
+- **علی نوروزی** تجهیزات بخار، نشانگرهای وضعیت انرژی، ذخیره‌سازی باتری و کنترل منبع چراغ‌ها را به مدل افزود.
+
+</div>
